@@ -6,7 +6,7 @@ All notable changes to this crate are documented here. The format follows
 
 ## [Unreleased]
 
-## [0.1.0]
+## [0.1.0] - 2026-12-21
 
 The zstd codec of Bun 1.5.0, as a crate of its own on stable Rust.
 

@@ -91,7 +91,7 @@ ZSTD_HIGHWAY_CORPUS=path/to/silesia cargo bench --bench compare
   script takes a Clang from `CXX` if there is one. GCC and MSVC cannot compile the kernels, which
   use Clang's vector extensions.
 
-Tested on Linux x86_64 and aarch64, and on Windows x86_64. CI also runs on macOS.
+CI tests it on Linux x86_64 and aarch64, macOS on Apple silicon, and Windows x86_64.
 
 The encoder's C++ kernels choose a SIMD target when they run, through Highway's dynamic dispatch.
 Two of them, for literals, are only taken where they are faster: x86_64 with AVX-512 VBMI2 and

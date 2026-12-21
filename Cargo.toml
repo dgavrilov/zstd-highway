@@ -1,0 +1,169 @@
+[package]
+name = "zstd-highway"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+authors = ["Dmitry Gavrilov", "Oven and the Bun contributors"]
+license = "MIT AND BSD-3-Clause AND (Apache-2.0 OR BSD-3-Clause)"
+description = "Zstandard compression in Rust with Google Highway SIMD kernels, from Bun's codec"
+repository = "https://github.com/dgavrilov/zstd-highway"
+readme = "README.md"
+keywords = ["zstd", "zstandard", "compression", "simd", "highway"]
+categories = ["compression", "encoding"]
+include = [
+  "/src",
+  "/native",
+  "/tests",
+  "/benches",
+  "/build.rs",
+  "/README.md",
+  "/CHANGELOG.md",
+  "/LICENSE-*",
+]
+
+[package.metadata.docs.rs]
+# The C++ kernels are not needed to document the crate.
+targets = ["x86_64-unknown-linux-gnu"]
+
+[dependencies]
+bytemuck = { version = "1.25", features = ["derive", "min_const_generics", "must_cast", "extern_crate_alloc"] }
+
+[build-dependencies]
+cc = "1.2.60"
+
+[dev-dependencies]
+ruzstd = "0.9"
+zstd = { version = "0.14", default-features = false }
+
+[[bench]]
+name = "compare"
+harness = false
+
+# From the Bun 1.5.0 workspace. CI turns warnings into errors with `-D warnings`.
+[lints.rust]
+missing_docs = "warn"
+missing_debug_implementations = "warn"
+# `--cfg zstd_highway_rust_kernels`: plain Rust loops instead of the encoder's C++ kernels, and no
+# C++ build. They compress differently; tests that compare with zstd's reference outputs need them.
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(zstd_highway_rust_kernels)"] }
+# link.exe unconditionally prints "Creating library X.dll.lib and object
+# X.dll.exp" to stdout when linking each proc-macro DLL on Windows hosts;
+# there is no linker flag to suppress it. The lint already exempts itself
+# from `-D warnings`, so this only silences the noise.
+linker_messages = "allow"
+dead_code = "warn"
+unreachable_pub = "warn"
+unused_imports = "warn"
+unused_variables = "warn"
+unused_mut = "warn"
+unused_assignments = "warn"
+unused_macros = "warn"
+unreachable_code = "warn"
+unreachable_patterns = "warn"
+
+[lints.clippy]
+# == provenance-safe pointer casts ==
+# Prefer `.cast::<T>()` / `.cast_const()` / `.cast_mut()` / `ptr::from_ref` /
+# `ptr::from_mut` over `as *const T` / `as *mut T`. The method forms cannot
+# accidentally change mutability or perform a ref→raw coercion in one step,
+# and they preserve provenance under Strict Provenance.
+ptr_as_ptr = "warn"
+ptr_cast_constness = "warn"
+ref_as_ptr = "warn"
+borrow_as_ptr = "warn"
+
+# == soundness / leak prevention ==
+undocumented_unsafe_blocks = "warn"
+not_unsafe_ptr_arg_deref = "warn"
+mem_forget = "warn"
+cast_ptr_alignment = "warn"
+transmute_ptr_to_ptr = "warn"
+as_ptr_cast_mut = "warn"
+drop_non_drop = "warn"
+uninit_vec = "warn"
+
+# == performance ==
+redundant_clone = "warn"
+unnecessary_to_owned = "warn"
+needless_collect = "warn"
+or_fun_call = "warn"
+assigning_clones = "warn"
+implicit_clone = "warn"
+iter_overeager_cloned = "warn"
+map_clone = "warn"
+trivially_copy_pass_by_ref = "warn"
+large_types_passed_by_value = "warn"
+large_enum_variant = "warn"
+vec_init_then_push = "warn"
+format_collect = "warn"
+manual_memcpy = "warn"
+needless_pass_by_value = "warn"
+
+# == clarity / api hygiene ==
+unnecessary_unwrap = "warn"
+derive_partial_eq_without_eq = "warn"
+derivable_impls = "warn"
+clone_on_ref_ptr = "warn"
+if_same_then_else = "warn"
+todo = "warn"
+unimplemented = "warn"
+dbg_macro = "warn"
+clone_on_copy = "warn"
+useless_conversion = "warn"
+# vec_box / boxed_local: legit patterns are `#[expect]`-suppressed at the site
+# with a one-line "why the box is load-bearing" comment (intrusive-list address
+# stability, a task's reclaim point). Anything new must justify itself.
+vec_box = "warn"
+boxed_local = "warn"
+arc_with_non_send_sync = "warn"
+manual_swap = "warn"
+mem_replace_option_with_none = "warn"
+redundant_locals = "warn"
+manual_c_str_literals = "warn"
+precedence = "warn"
+implicit_saturating_sub = "warn"
+ptr_eq = "warn"
+
+
+# == explicitly allowed (Zig-port style; intentional) ==
+collapsible_if = "allow"
+collapsible_else_if = "allow"
+collapsible_match = "allow"
+too_many_arguments = "allow"
+type_complexity = "allow"
+len_zero = "allow"
+len_without_is_empty = "allow"
+needless_return = "allow"
+module_inception = "allow"
+missing_safety_doc = "allow"
+let_unit_value = "allow"
+needless_update = "allow"
+explicit_auto_deref = "allow"
+doc_lazy_continuation = "allow"
+doc_overindented_list_items = "allow"
+enum_variant_names = "allow"
+upper_case_acronyms = "allow"
+wrong_self_convention = "allow"
+should_implement_trait = "allow"
+new_without_default = "allow"
+self_named_constructors = "allow"  # Zig-port `Type::init()` constructor convention
+single_match = "allow"
+manual_range_contains = "allow"
+needless_lifetimes = "allow"
+needless_range_loop = "allow"
+while_let_loop = "allow"
+while_let_on_iterator = "allow"
+blocks_in_conditions = "allow"
+diverging_sub_expression = "allow"
+declare_interior_mutable_const = "allow"
+empty_line_after_doc_comments = "allow"
+empty_docs = "allow"
+excessive_precision = "allow"
+unreadable_literal = "allow"
+approx_constant = "allow"
+result_unit_err = "allow"
+only_used_in_recursion = "allow"
+# `as u32` etc. is identity on some libc targets, required widen on others
+unnecessary_cast = "allow"
+new_ret_no_self = "allow"
+map_identity = "allow"

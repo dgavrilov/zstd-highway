@@ -21,6 +21,8 @@ fn main() {
             build.compiler("clang-cl");
         }
         build.define("_HAS_EXCEPTIONS", "0").flag("/GR-");
+        // A new Visual Studio's STL asks for a newer Clang than the LLVM installed beside it.
+        build.define("_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH", None);
     } else if !detected.is_like_clang() {
         build.compiler("clang++");
     }

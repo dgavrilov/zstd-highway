@@ -23,17 +23,19 @@ fn main() {
         build.define("_HAS_EXCEPTIONS", "0").flag("/GR-");
         // A new Visual Studio's STL asks for a newer Clang than the LLVM installed beside it.
         build.define("_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH", None);
-    } else if !detected.is_like_clang() {
-        build.compiler("clang++");
+    } else {
+        if !detected.is_like_clang() {
+            build.compiler("clang++");
+        }
+        // The kernels need no C++ runtime library, so they also link where only a C toolchain is
+        // (musl). A new reference to it fails the link here, not in the crate's users.
+        build
+            .flag("-fno-exceptions")
+            .flag("-fno-rtti")
+            .cpp_link_stdlib(None);
     }
     build.include("native").define("HWY_STATIC_DEFINE", "1");
-    for file in [
-        "abort",
-        "targets",
-        "per_target",
-        "aligned_allocator",
-        "timer",
-    ] {
+    for file in ["abort", "targets"] {
         build.file(format!("native/hwy/{file}.cc"));
     }
     for name in ["zstd", "zstd_ladder", "zstd_stages"] {

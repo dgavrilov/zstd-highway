@@ -36,6 +36,17 @@ jobs:
       - run: cargo test --release --all-targets
       - run: cargo test --release --doc
 
+  musl:
+    name: Test (musl, cpp kernels)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-musl
+      - run: sudo apt-get update && sudo apt-get install -y clang musl-tools
+      - run: cargo test --release --all-targets --target x86_64-unknown-linux-musl
+
   msrv:
     name: MSRV
     runs-on: ubuntu-24.04

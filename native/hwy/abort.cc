@@ -8,9 +8,9 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include <atomic>
-#include <string>
 
 #include "hwy/base.h"
 
@@ -32,9 +32,13 @@ std::atomic<AbortFunc>& AtomicAbortFunc() {
   return func;
 }
 
-std::string GetBaseName(std::string const& file_name) {
-  auto last_slash = file_name.find_last_of("/\\");
-  return file_name.substr(last_slash + 1);
+// Without std::string, which needs the C++ runtime library.
+const char* GetBaseName(const char* file_name) {
+  const char* base = file_name;
+  for (const char* at = file_name; *at != '\0'; ++at) {
+    if (*at == '/' || *at == '\\') base = at + 1;
+  }
+  return base;
 }
 
 }  // namespace
@@ -75,7 +79,7 @@ HWY_DLLEXPORT void HWY_FORMAT(3, 4)
   if (handler != nullptr) {
     handler(file, line, buf);
   } else {
-    fprintf(stderr, "Warn at %s:%d: %s\n", GetBaseName(file).data(), line, buf);
+    fprintf(stderr, "Warn at %s:%d: %s\n", GetBaseName(file), line, buf);
   }
 }
 
@@ -91,8 +95,7 @@ HWY_DLLEXPORT HWY_NORETURN void HWY_FORMAT(3, 4)
   if (handler != nullptr) {
     handler(file, line, buf);
   } else {
-    fprintf(stderr, "Abort at %s:%d: %s\n", GetBaseName(file).data(), line,
-            buf);
+    fprintf(stderr, "Abort at %s:%d: %s\n", GetBaseName(file), line, buf);
   }
 
 // If compiled with any sanitizer, they can also print a stack trace.

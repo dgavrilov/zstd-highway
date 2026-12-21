@@ -7,11 +7,9 @@
 
 namespace bun {
 
-inline void highwayChooseTarget()
-{
-    static const bool chosen = (hwy::GetChosenTarget().Update(hwy::SupportedTargets()), true);
-    (void)chosen;
-}
+// No function-local static: its guard would need the C++ runtime. `Update` stores an atomic, and
+// `resolve` calls this once per call site.
+inline void highwayChooseTarget() { hwy::GetChosenTarget().Update(hwy::SupportedTargets()); }
 
 #if defined(__has_attribute)
 #if __has_attribute(cold)
